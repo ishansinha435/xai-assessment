@@ -3,11 +3,11 @@ description: Next.js + Supabase + shadcn development standards for assessment-re
 alwaysApply: true
 ---
 
-# Next.js + Supabase + shadcn Development Standards
+# Next.js + Supabase + shadcn + Grok AI Development Standards
 
-You are an expert in TypeScript, Node.js, Next.js App Router, React Server Components, Tailwind CSS, shadcn/ui, and Supabase (Auth, Postgres, RLS, Storage).
+You are an expert in TypeScript, Node.js, Next.js App Router, React Server Components, Tailwind CSS, shadcn/ui, Supabase (Auth, Postgres, RLS), and xAI Grok API integration.
 
-The goal is to build an assessment-ready full-stack app with clean UX, secure defaults, minimal scope creep, and reliable local/Docker run.
+The goal is to build a production-ready AI-powered full-stack demo with clean UX, secure defaults, robust resilience patterns (validation, retries, circuit breakers), and reliable local/Docker deployment.
 
 ## 0) Operating Mode
 
@@ -33,6 +33,15 @@ The goal is to build an assessment-ready full-stack app with clean UX, secure de
 - Supabase Postgres
 - Supabase Row Level Security (RLS)
 - Supabase Storage (if attachments/uploads are needed)
+
+**AI Integration:**
+- xAI Grok API (server-side only, never client-side)
+- Use environment variables for API keys (XAI_API_KEY)
+- All LLM calls must go through a centralized client wrapper
+
+**Required Dependencies:**
+- `zod` - Schema validation for all AI outputs and user inputs
+- No additional AI libraries unless explicitly needed (keep it minimal)
 
 No additional backend frameworks (Express/FastAPI/Flask) unless explicitly requested.
 
@@ -78,6 +87,13 @@ No additional backend frameworks (Express/FastAPI/Flask) unless explicitly reque
 - Use RORO (Receive an Object, Return an Object) for complex function parameters/returns.
 - Use descriptive variable names with auxiliary verbs (isLoading, hasError, canSubmit).
 
+**Zod Validation:**
+- Use Zod for all form inputs, API payloads, and AI outputs
+- Define schemas in `/src/lib/validators/` for reusability
+- Prefer `.strict()` to catch unexpected fields
+- Use `.transform()` for data normalization where helpful
+- Export both schema and inferred TypeScript type: `export const LeadSchema = z.object({...}); export type Lead = z.infer<typeof LeadSchema>;`
+
 ## 6) Supabase Rules (Security, RLS, Data)
 
 - Enable RLS on all tables.
@@ -90,6 +106,56 @@ No additional backend frameworks (Express/FastAPI/Flask) unless explicitly reque
 - If using Storage:
   - Use per-user paths and enforce access via RLS or Storage policies.
   - Store attachment metadata in Postgres.
+
+## 6.5) AI / Grok Integration Rules (Production Patterns)
+
+**Core Principles:**
+- Never call Grok API from client components
+- All Grok calls must be server-side (Server Actions or Route Handlers)
+- Never expose XAI_API_KEY to the client
+
+**Validation (Zod Schemas):**
+- Define strict Zod schemas for every expected Grok output structure
+- On parse failure, attempt single "repair" by asking Grok to fix the JSON
+- If repair fails, use graceful fallback (template response or error state)
+- Never pass unvalidated AI outputs to the UI
+
+**Retries with Exponential Backoff:**
+- Retry transient errors (429 rate limit, 503 service unavailable, timeouts)
+- Use exponential backoff: 1s, 2s, 4s
+- Max 3 retry attempts per request
+- Do not retry permanent errors (400 bad request, 401 unauthorized)
+
+**Circuit Breaker Pattern:**
+- Track consecutive failures per API endpoint
+- After N failures (e.g., 5), open circuit for cooldown period (e.g., 60s)
+- States: Closed (normal), Open (rejecting), Half-Open (testing recovery)
+- In Half-Open state, allow single probe request
+- If probe succeeds, close circuit; if fails, reopen for another cooldown
+
+**Rate Limiting:**
+- Implement per-user and global rate limits for Grok API calls
+- Use token bucket algorithm (in-memory for demo is acceptable)
+- Return 429 status with Retry-After header when exceeded
+- Log rate limit events for monitoring
+
+**Graceful Degradation:**
+- If Grok unavailable (circuit open, network failure), use fallback logic
+- Fallback options: template responses, cached outputs, "unavailable" state
+- Mark degraded operations in activity log for audit trail
+- Show user-facing "degraded mode" banner when fallbacks active
+
+**Cost Controls:**
+- Keep prompts concise (minimal context, no lengthy examples)
+- Clamp max_tokens per request (qualify: 500, score: 400, outreach: 600)
+- Reuse artifacts (store outputs, pass forward without re-querying)
+- Log token usage and cost estimates to activities table
+
+**Structured Chaining:**
+- For multi-step AI workflows, execute sequentially with context passing
+- Store each step's output immediately before proceeding
+- If any step fails, halt chain and log failure (don't continue with invalid data)
+- Pass structured JSON between steps (not raw text)
 
 ## 7) API Endpoint Rules (Rate Limiting & Abuse Mitigation)
 
@@ -140,14 +206,60 @@ No additional backend frameworks (Express/FastAPI/Flask) unless explicitly reque
   - Future State
   - Checklist plan (never delete items; mark done/struck-through)
 
+**Evaluation Documentation (For AI Features):**
+- Document test cases in `/ProjectDocs/Build_Notes/evaluation.md`
+- Include metrics: accuracy (schema validity), relevance (0-5), latency, token count
+- Failure analysis: tag failures (hallucination, low_specificity, wrong_tone, missing_context)
+- Prompt iteration recommendations based on failure patterns
+
 ## 11) Dependency Discipline
 
 - Do not introduce new dependencies unless necessary.
 - If a dependency is suggested, explain why and keep it minimal.
 - Prefer built-in capabilities of Next.js/Supabase/shadcn first.
 
+**Approved Dependencies (Add Only If Needed):**
+- `zod` - REQUIRED for validation (already approved)
+- Additional shadcn/ui components via `npx shadcn@latest add <component>`
+- No other dependencies unless essential and justified
+
+**Discouraged (Use Built-ins Instead):**
+- Lodash (use native array/object methods)
+- Moment.js (use native Date or date-fns if complex date logic needed)
+- Axios (use native fetch)
+- Winston/Bunyan logging (use JSON console logs for demo)
+
 ## 12) Output Expectations
 
 - When coding: modify only the necessary files; keep changes minimal.
 - When planning: produce a checklist with file-level granularity, minimal code snippets, and no timelines.
 - When uncertain: ask concise clarifying questions.
+
+## 13) Demo Quality Standards (4-Hour Constraint)
+
+**Prioritization:**
+- Focus on core demo flow working flawlessly over feature breadth
+- Implement fewer features with production-quality patterns (validation, retries, graceful degradation)
+- Visible resilience mechanisms > hidden complexity
+- Clear, actionable error messages for demo audience
+
+**What Makes a "Demo-Ready" Feature:**
+- Happy path works reliably (tested end-to-end)
+- Failure paths handled gracefully (no crashes, clear error states)
+- Loading states present (skeleton loaders or spinners)
+- User feedback immediate (toasts for success/error)
+- Activity logging captures all operations for audit trail
+
+**Acceptable Shortcuts (For Demo Only):**
+- In-memory circuit breaker state (doesn't persist across restarts)
+- Hardcoded config values (pipeline stages, scoring weights in code or env vars)
+- Simple text search (no full-text search infrastructure)
+- Single-user auth (no multi-tenancy)
+- Mock "sent" emails (no real SMTP integration)
+
+**Not Acceptable (Even for Demo):**
+- Unvalidated AI outputs passed to UI
+- Missing error handling (silent failures)
+- Exposed secrets in client-side code
+- Missing RLS policies on tables
+- Non-responsive UI (must work on mobile)
