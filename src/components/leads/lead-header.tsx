@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lead, LEAD_STAGES } from "@/types/database";
-import { createClient } from "@/lib/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,7 +15,7 @@ import {
 } from "@/components/ui/select";
 import { ExternalLink, Zap, Mail, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { runLeadQualification, generateOutreach } from "@/app/(dashboard)/leads/[id]/actions";
+import { runLeadQualification, generateOutreach, changeLeadStage } from "@/app/(dashboard)/leads/[id]/actions";
 
 interface LeadHeaderProps {
   lead: Lead;
@@ -35,20 +34,16 @@ export function LeadHeader({ lead }: LeadHeaderProps) {
   const [isRunningChain, setIsRunningChain] = useState(false);
   const [isGeneratingOutreach, setIsGeneratingOutreach] = useState(false);
   const router = useRouter();
-  const supabase = createClient();
 
   async function handleStageChange(newStage: string) {
+    if (newStage === stage) return;
     setIsUpdating(true);
     try {
-      const { error } = await supabase
-        .from("leads")
-        .update({ stage: newStage })
-        .eq("id", lead.id);
-
-      if (error) throw error;
+      const result = await changeLeadStage(lead.id, newStage);
+      if (!result.success) throw new Error(result.error);
 
       setStage(newStage);
-      toast.success("Stage updated successfully");
+      toast.success(`Stage changed to ${newStage.replace("_", " ")}`);
       router.refresh();
     } catch (error: any) {
       console.error("Error updating stage:", error);

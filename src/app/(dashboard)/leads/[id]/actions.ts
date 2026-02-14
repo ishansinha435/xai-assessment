@@ -336,3 +336,58 @@ export async function generateOutreach(
 
   return { success: true, outreach: result.data };
 }
+
+// ---------------------------------------------------------------------------
+// Public: Change lead stage with activity logging
+// ---------------------------------------------------------------------------
+
+export async function changeLeadStage(
+  leadId: string,
+  newStage: string,
+): Promise<{ success: boolean; error?: string }> {
+  const supabase = await createClient();
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    return { success: false, error: 'Not authenticated' };
+  }
+
+  // Fetch current lead to get previous stage
+  const { data: lead, error: leadError } = await supabase
+    .from('leads')
+    .select('stage')
+    .eq('id', leadId)
+    .single();
+
+  if (leadError || !lead) {
+    return { success: false, error: 'Lead not found' };
+  }
+
+  const previousStage = lead.stage;
+
+  // Don't log if stage hasn't changed
+  if (previousStage === newStage) {
+    return { success: true };
+  }
+
+  // Update the lead's stage
+  const { error: updateError } = await supabase
+    .from('leads')
+    .update({ stage: newStage })
+    .eq('id', leadId);
+
+  if (updateError) {
+    return { success: false, error: updateError.message };
+  }
+
+  // Log the stage change as an activity
+  await logActivity(supabase, user.id, leadId, 'stage_changed', {
+    previous_stage: previousStage,
+    new_stage: newStage,
+  }, 'success');
+
+  revalidatePath(`/leads/${leadId}`);
+  revalidatePath('/leads');
+
+  return { success: true };
+}

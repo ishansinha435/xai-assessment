@@ -152,7 +152,7 @@ export function LeadOverview({ lead, latestQualification }: LeadOverviewProps) {
           <CardContent>
             {qualifyData ? (
               <div className="space-y-4">
-                <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed break-words">
                   {qualifyData.summary}
                 </p>
 
@@ -164,7 +164,7 @@ export function LeadOverview({ lead, latestQualification }: LeadOverviewProps) {
                         <Badge
                           key={i}
                           variant="secondary"
-                          className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                          className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 whitespace-normal text-left"
                         >
                           {signal}
                         </Badge>
@@ -181,7 +181,7 @@ export function LeadOverview({ lead, latestQualification }: LeadOverviewProps) {
                         <Badge
                           key={i}
                           variant="secondary"
-                          className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                          className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 whitespace-normal text-left"
                         >
                           {flag}
                         </Badge>

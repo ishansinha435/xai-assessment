@@ -4,7 +4,7 @@ import { Lead, Activity } from "@/types/database";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LeadOverview } from "@/components/leads/lead-overview";
 import { AiOutputs } from "@/components/leads/ai-outputs";
-import { Card, CardContent } from "@/components/ui/card";
+import { ActivityTimeline } from "@/components/leads/activity-timeline";
 
 interface LeadTabsProps {
   lead: Lead;
@@ -32,7 +32,14 @@ export function LeadTabs({ lead, activities }: LeadTabsProps) {
             </span>
           )}
         </TabsTrigger>
-        <TabsTrigger value="activity">Activity</TabsTrigger>
+        <TabsTrigger value="activity">
+          Activity
+          {activities.length > 0 && (
+            <span className="ml-1.5 inline-flex items-center rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-0.5 text-xs font-medium text-gray-700 dark:text-gray-200">
+              {activities.length}
+            </span>
+          )}
+        </TabsTrigger>
       </TabsList>
 
       {/* Overview Tab */}
@@ -45,18 +52,9 @@ export function LeadTabs({ lead, activities }: LeadTabsProps) {
         <AiOutputs activities={aiActivities} />
       </TabsContent>
 
-      {/* Activity Tab (Placeholder for Milestone 5) */}
+      {/* Activity Timeline Tab */}
       <TabsContent value="activity">
-        <Card>
-          <CardContent className="pt-6">
-            <div className="text-center py-12">
-              <h3 className="text-lg font-semibold mb-2">Activity Timeline</h3>
-              <p className="text-gray-600 dark:text-gray-400">
-                Activity log will appear here in Milestone 5.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+        <ActivityTimeline activities={activities} />
       </TabsContent>
     </Tabs>
   );
