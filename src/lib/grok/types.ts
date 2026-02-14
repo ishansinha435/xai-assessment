@@ -12,12 +12,13 @@ export type GrokModel = (typeof GROK_MODELS)[number];
 export const DEFAULT_MODEL: GrokModel = 'grok-3-mini';
 
 // Max tokens per chain step (cost controls)
+// Note: score needs extra headroom for 5-item breakdown array with reasoning
 export const MAX_TOKENS: Record<string, number> = {
-  qualify: 500,
-  score: 400,
-  outreach: 600,
-  repair: 300,
-  default: 500,
+  qualify: 800,
+  score: 800,
+  outreach: 800,
+  repair: 500,
+  default: 600,
 };
 
 // ---------------------------------------------------------------------------

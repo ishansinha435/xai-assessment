@@ -109,37 +109,37 @@ export function LeadsTable({ initialLeads }: LeadsTableProps) {
       </div>
 
       {/* Table */}
-      <div className="rounded-md border">
+      <div className="rounded-lg border bg-white dark:bg-gray-900">
         <Table>
           <TableHeader>
-            <TableRow>
-              <TableHead>Lead</TableHead>
-              <TableHead>Company</TableHead>
-              <TableHead>Title</TableHead>
-              <TableHead>Stage</TableHead>
-              <TableHead className="text-center">Score</TableHead>
-              <TableHead>Last Updated</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-[22%] py-3">Lead</TableHead>
+              <TableHead className="w-[14%] py-3">Company</TableHead>
+              <TableHead className="w-[18%] py-3">Title</TableHead>
+              <TableHead className="w-[12%] py-3">Stage</TableHead>
+              <TableHead className="w-[8%] py-3 text-center">Score</TableHead>
+              <TableHead className="w-[16%] py-3">Last Updated</TableHead>
+              <TableHead className="w-[10%] py-3 text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {filteredLeads.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="text-center text-gray-500">
+                <TableCell colSpan={7} className="h-24 text-center text-gray-500">
                   No leads found matching your search.
                 </TableCell>
               </TableRow>
             ) : (
               filteredLeads.map((lead) => (
-                <TableRow key={lead.id}>
+                <TableRow key={lead.id} className="h-16">
                   <TableCell>
                     <div>
                       <div className="font-medium">{lead.full_name}</div>
                       <div className="text-sm text-gray-500">{lead.email}</div>
                     </div>
                   </TableCell>
-                  <TableCell>{lead.company}</TableCell>
-                  <TableCell>{lead.title || "—"}</TableCell>
+                  <TableCell className="text-gray-700 dark:text-gray-300">{lead.company}</TableCell>
+                  <TableCell className="text-gray-700 dark:text-gray-300">{lead.title || "—"}</TableCell>
                   <TableCell>
                     <Badge
                       variant="secondary"
@@ -150,7 +150,7 @@ export function LeadsTable({ initialLeads }: LeadsTableProps) {
                   </TableCell>
                   <TableCell className="text-center">
                     {lead.score ? (
-                      <span className={SCORE_COLORS(lead.score)}>
+                      <span className={`text-lg ${SCORE_COLORS(lead.score)}`}>
                         {lead.score}
                       </span>
                     ) : (

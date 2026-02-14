@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lead, Activity } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";
+import { updateLeadNotes } from "@/app/(dashboard)/leads/actions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -41,12 +42,7 @@ export function LeadOverview({ lead, latestQualification }: LeadOverviewProps) {
   async function handleSaveNotes() {
     setIsSaving(true);
     try {
-      const { error } = await supabase
-        .from("leads")
-        .update({ notes })
-        .eq("id", lead.id);
-
-      if (error) throw error;
+      await updateLeadNotes(lead.id, notes);
 
       toast.success("Notes saved successfully");
       router.refresh();

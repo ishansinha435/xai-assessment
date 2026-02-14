@@ -61,18 +61,17 @@ export function Sidebar() {
       </nav>
 
       {/* User Menu / Logout */}
-      <div className="border-t p-6 space-y-6">
-        <div className="px-3">
-          <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-            Enterprise
-          </p>
-        </div>
+      <div className="border-t px-3 py-4">
+        <p className="px-3 mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+          Enterprise
+        </p>
         <Button
           variant="ghost"
-          className="w-full justify-start"
+          size="sm"
+          className="w-full justify-start text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
           onClick={handleLogout}
         >
-          <LogOut className="mr-2 h-4 w-4" />
+          <LogOut className="mr-3 h-4 w-4" />
           Log out
         </Button>
       </div>

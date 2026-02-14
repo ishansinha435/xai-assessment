@@ -16,6 +16,7 @@ import {
 import { ExternalLink, Zap, Mail, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { runLeadQualification, generateOutreach, changeLeadStage } from "@/app/(dashboard)/leads/[id]/actions";
+import { getSelectedModel } from "@/lib/settings";
 
 interface LeadHeaderProps {
   lead: Lead;
@@ -56,7 +57,8 @@ export function LeadHeader({ lead }: LeadHeaderProps) {
   async function handleRunChain() {
     setIsRunningChain(true);
     try {
-      const result = await runLeadQualification(lead.id);
+      const model = getSelectedModel();
+      const result = await runLeadQualification(lead.id, model);
       if (result.success) {
         if (result.isDegraded) {
           toast.warning("Chain completed with some fallback outputs (AI partially unavailable)");
@@ -78,7 +80,8 @@ export function LeadHeader({ lead }: LeadHeaderProps) {
   async function handleGenerateOutreach() {
     setIsGeneratingOutreach(true);
     try {
-      const result = await generateOutreach(lead.id);
+      const model = getSelectedModel();
+      const result = await generateOutreach(lead.id, model);
       if (result.success) {
         toast.success("Outreach email generated!");
         router.refresh();

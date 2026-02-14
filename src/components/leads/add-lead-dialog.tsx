@@ -4,8 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createClient } from "@/lib/supabase/client";
 import { leadFormSchema, type LeadFormData } from "@/lib/validators/lead-schema";
+import { createLead } from "@/app/(dashboard)/leads/actions";
 import {
   Dialog,
   DialogContent,
@@ -43,7 +43,6 @@ export function AddLeadDialog({ children }: AddLeadDialogProps) {
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
-  const supabase = createClient();
 
   const form = useForm<LeadFormData>({
     resolver: zodResolver(leadFormSchema),
@@ -62,30 +61,7 @@ export function AddLeadDialog({ children }: AddLeadDialogProps) {
     setIsSubmitting(true);
 
     try {
-      // Get current user
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
-        toast.error("You must be logged in to add a lead");
-        return;
-      }
-
-      // Insert lead
-      const { error } = await supabase.from("leads").insert({
-        owner_id: user.id,
-        full_name: data.full_name,
-        email: data.email,
-        company: data.company,
-        title: data.title || null,
-        linkedin_url: data.linkedin_url || null,
-        source: data.source || null,
-        notes: data.notes || null,
-        stage: "new", // Default stage
-      });
-
-      if (error) throw error;
+      await createLead(data);
 
       toast.success("Lead added successfully!");
       form.reset();

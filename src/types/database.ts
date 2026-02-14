@@ -217,6 +217,7 @@ export type LeadStage = typeof LEAD_STAGES[number]
 export const ACTIVITY_TYPES = [
   'lead_created',
   'stage_changed',
+  'note_added',
   'grok_qualify',
   'grok_score',
   'grok_outreach',

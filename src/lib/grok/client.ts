@@ -199,9 +199,16 @@ export async function grokChatStructured<T>(
   // Attempt to parse JSON from the response
   let parsed: unknown;
   try {
-    parsed = JSON.parse(result.data);
-  } catch {
-    // Response is not valid JSON – attempt repair
+    // Strip markdown code fences if present
+    let cleaned = result.data.trim();
+    if (cleaned.startsWith('```')) {
+      cleaned = cleaned.replace(/^```(?:json)?\s*\n?/, '').replace(/\n?```\s*$/, '');
+    }
+    parsed = JSON.parse(cleaned);
+  } catch (err) {
+    // Response is not valid JSON – log and attempt repair
+    console.error('[grok-client] JSON parse failed for step:', options.step);
+    console.error('[grok-client] Raw response (first 500 chars):', result.data.slice(0, 500));
     return attemptRepair(options, result, schema);
   }
 
@@ -214,7 +221,10 @@ export async function grokChatStructured<T>(
     };
   }
 
-  // Schema validation failed – attempt repair
+  // Schema validation failed – log and attempt repair
+  console.error('[grok-client] Schema validation failed for step:', options.step);
+  console.error('[grok-client] Validation errors:', JSON.stringify(validation.error.issues));
+  console.error('[grok-client] Parsed data:', JSON.stringify(parsed).slice(0, 500));
   return attemptRepair(options, result, schema);
 }
 
@@ -261,8 +271,14 @@ async function attemptRepair<T>(
   // Try parsing the repaired response
   let repaired: unknown;
   try {
-    repaired = JSON.parse(repairResult.data);
+    // Strip markdown code fences if present
+    let cleaned = repairResult.data.trim();
+    if (cleaned.startsWith('```')) {
+      cleaned = cleaned.replace(/^```(?:json)?\s*\n?/, '').replace(/\n?```\s*$/, '');
+    }
+    repaired = JSON.parse(cleaned);
   } catch {
+    console.error('[grok-client] Repair produced invalid JSON:', repairResult.data.slice(0, 300));
     return {
       success: false,
       error: 'Repair produced invalid JSON',

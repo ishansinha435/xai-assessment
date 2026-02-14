@@ -16,6 +16,7 @@ import {
   ChevronUp,
   Clock,
   History,
+  StickyNote,
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import type { Activity } from '@/types/database';
@@ -45,6 +46,11 @@ const ACTIVITY_CONFIG: Record<
     icon: ArrowRightLeft,
     label: 'Stage Changed',
     color: 'text-purple-600 bg-purple-100 dark:bg-purple-900 dark:text-purple-300',
+  },
+  note_added: {
+    icon: StickyNote,
+    label: 'Note Added',
+    color: 'text-gray-600 bg-gray-100 dark:bg-gray-800 dark:text-gray-300',
   },
   grok_qualify: {
     icon: Brain,
@@ -250,6 +256,12 @@ function getActivitySummary(activity: Activity): string {
       const prev = (payload?.previous_stage as string) ?? 'unknown';
       const next = (payload?.new_stage as string) ?? 'unknown';
       return `Stage changed from "${formatStage(prev)}" to "${formatStage(next)}"`;
+    }
+
+    case 'note_added': {
+      const note = (payload?.note as string) ?? '';
+      const preview = note.length > 80 ? note.slice(0, 80) + '…' : note;
+      return preview || 'Note updated.';
     }
 
     case 'grok_qualify': {
