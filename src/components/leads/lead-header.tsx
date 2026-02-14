@@ -6,6 +6,7 @@ import { Lead, LEAD_STAGES } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -13,8 +14,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Zap, Mail, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { runLeadQualification, generateOutreach } from "@/app/(dashboard)/leads/[id]/actions";
 
 interface LeadHeaderProps {
   lead: Lead;
@@ -30,6 +32,8 @@ const SCORE_COLORS = (score: number | null) => {
 export function LeadHeader({ lead }: LeadHeaderProps) {
   const [stage, setStage] = useState(lead.stage);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isRunningChain, setIsRunningChain] = useState(false);
+  const [isGeneratingOutreach, setIsGeneratingOutreach] = useState(false);
   const router = useRouter();
   const supabase = createClient();
 
@@ -51,6 +55,46 @@ export function LeadHeader({ lead }: LeadHeaderProps) {
       toast.error(error.message || "Failed to update stage");
     } finally {
       setIsUpdating(false);
+    }
+  }
+
+  async function handleRunChain() {
+    setIsRunningChain(true);
+    try {
+      const result = await runLeadQualification(lead.id);
+      if (result.success) {
+        if (result.isDegraded) {
+          toast.warning("Chain completed with some fallback outputs (AI partially unavailable)");
+        } else {
+          toast.success(`Chain complete — Score: ${result.score.score}/100`);
+        }
+        router.refresh();
+      } else {
+        toast.error(result.error || "Failed to run qualification chain");
+      }
+    } catch (error: any) {
+      console.error("Error running chain:", error);
+      toast.error("Failed to run qualification chain");
+    } finally {
+      setIsRunningChain(false);
+    }
+  }
+
+  async function handleGenerateOutreach() {
+    setIsGeneratingOutreach(true);
+    try {
+      const result = await generateOutreach(lead.id);
+      if (result.success) {
+        toast.success("Outreach email generated!");
+        router.refresh();
+      } else {
+        toast.error(result.error || "Failed to generate outreach");
+      }
+    } catch (error: any) {
+      console.error("Error generating outreach:", error);
+      toast.error("Failed to generate outreach");
+    } finally {
+      setIsGeneratingOutreach(false);
     }
   }
 
@@ -88,7 +132,7 @@ export function LeadHeader({ lead }: LeadHeaderProps) {
             )}
           </div>
 
-          {/* Stage & Score */}
+          {/* Actions + Stage + Score */}
           <div className="flex items-center gap-4">
             {/* Stage Selector */}
             <div className="space-y-1">
@@ -135,6 +179,44 @@ export function LeadHeader({ lead }: LeadHeaderProps) {
                 )}
               </div>
             </div>
+
+            {/* Run Grok Chain Button */}
+            <Button
+              onClick={handleRunChain}
+              disabled={isRunningChain || isGeneratingOutreach}
+              className="bg-orange-600 hover:bg-orange-700 text-white"
+            >
+              {isRunningChain ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Running…
+                </>
+              ) : (
+                <>
+                  <Zap className="mr-2 h-4 w-4" />
+                  Run Grok Chain
+                </>
+              )}
+            </Button>
+
+            {/* Generate Outreach Button */}
+            <Button
+              variant="outline"
+              onClick={handleGenerateOutreach}
+              disabled={isRunningChain || isGeneratingOutreach}
+            >
+              {isGeneratingOutreach ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Generating…
+                </>
+              ) : (
+                <>
+                  <Mail className="mr-2 h-4 w-4" />
+                  Generate Outreach
+                </>
+              )}
+            </Button>
           </div>
         </div>
       </CardContent>

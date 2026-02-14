@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lead } from "@/types/database";
+import { Lead, Activity } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -20,12 +21,17 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import type { QualificationOutput } from "@/lib/validators/grok-schemas";
 
 interface LeadOverviewProps {
   lead: Lead;
+  latestQualification: Activity | null;
 }
 
-export function LeadOverview({ lead }: LeadOverviewProps) {
+export function LeadOverview({ lead, latestQualification }: LeadOverviewProps) {
+  const qualifyData = latestQualification
+    ? (latestQualification.payload as unknown as QualificationOutput)
+    : null;
   const [notes, setNotes] = useState(lead.notes || "");
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -138,15 +144,57 @@ export function LeadOverview({ lead }: LeadOverviewProps) {
           </CardContent>
         </Card>
 
-        {/* Qualification Summary - Placeholder */}
+        {/* Qualification Summary */}
         <Card>
           <CardHeader>
             <CardTitle>Qualification Summary</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              AI-generated qualification details will appear here after running Grok analysis.
-            </p>
+            {qualifyData ? (
+              <div className="space-y-4">
+                <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                  {qualifyData.summary}
+                </p>
+
+                {qualifyData.fit_signals.length > 0 && (
+                  <div>
+                    <h4 className="text-sm font-medium mb-2">Fit Signals</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {qualifyData.fit_signals.map((signal, i) => (
+                        <Badge
+                          key={i}
+                          variant="secondary"
+                          className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                        >
+                          {signal}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {qualifyData.risk_flags.length > 0 && (
+                  <div>
+                    <h4 className="text-sm font-medium mb-2">Risk Flags</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {qualifyData.risk_flags.map((flag, i) => (
+                        <Badge
+                          key={i}
+                          variant="secondary"
+                          className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                        >
+                          {flag}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Run the Grok Chain to see AI-generated qualification details here.
+              </p>
+            )}
           </CardContent>
         </Card>
       </div>

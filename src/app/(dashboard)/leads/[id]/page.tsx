@@ -25,6 +25,13 @@ export default async function LeadDetailPage({
     notFound();
   }
 
+  // Fetch activities for this lead (most recent first)
+  const { data: activities } = await supabase
+    .from("activities")
+    .select("*")
+    .eq("lead_id", id)
+    .order("created_at", { ascending: false });
+
   return (
     <div className="space-y-6">
       {/* Back Button */}
@@ -39,7 +46,7 @@ export default async function LeadDetailPage({
       <LeadHeader lead={lead} />
 
       {/* Lead Tabs */}
-      <LeadTabs lead={lead} />
+      <LeadTabs lead={lead} activities={activities ?? []} />
     </div>
   );
 }
