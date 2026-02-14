@@ -121,14 +121,16 @@ export function LeadOverview({ lead, latestQualification }: LeadOverviewProps) {
                 LinkedIn
               </label>
               {lead.linkedin_url ? (
-                <a
-                  href={lead.linkedin_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-base text-blue-600 hover:underline"
-                >
-                  View Profile
-                </a>
+                <p className="text-base">
+                  <a
+                    href={lead.linkedin_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 hover:underline"
+                  >
+                    View Profile
+                  </a>
+                </p>
               ) : (
                 <p className="text-base">—</p>
               )}
