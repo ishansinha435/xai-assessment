@@ -1,9 +1,5 @@
 # Grok Enterprise SDR System
 
-Note for reviewers: If you’d like to use the demo SDR to quickly explore both high and low-scoring leads, and view the model evaluation results without waiting ~5 minutes for them to generate, please sign in with:
-	•	Email: is435@cornell.edu
-	•	Password: Aa1592357!Aa
-
 An AI-powered Sales Development Representative (SDR) prototype built with **Next.js 15+**, **Supabase**, **shadcn/ui**, and the **xAI Grok API**. The system qualifies leads, scores opportunities, and generates personalized outreach emails with production-ready resilience patterns.
 
 ## Features
